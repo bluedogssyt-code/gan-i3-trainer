@@ -3,619 +3,183 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GAN i3 Cube Trainer</title>
+    <title>GAN Cube Debug Tool</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #0f0;
             padding: 20px;
-            color: #333;
+            margin: 0;
         }
         
         .container {
-            max-width: 1400px;
+            max-width: 800px;
             margin: 0 auto;
-        }
-        
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            color: white;
+            background: #000;
+            padding: 30px;
+            border: 2px solid #0f0;
+            border-radius: 10px;
         }
         
         h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            color: #0ff;
+            text-align: center;
+            margin-bottom: 30px;
         }
         
-        .status {
-            display: inline-block;
-            padding: 8px 20px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-        }
-        
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        
-        @media (max-width: 968px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        .card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        
-        .card h2 {
-            margin-bottom: 20px;
-            color: #667eea;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-        }
-        
-        .connect-btn {
+        button {
             width: 100%;
             padding: 15px;
-            font-size: 1.1em;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            font-size: 1.2em;
+            background: #0f0;
+            color: #000;
             border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-        
-        .connect-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-        }
-        
-        .connect-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        
-        .timer-display {
-            font-size: 4em;
-            font-weight: bold;
-            text-align: center;
-            color: #667eea;
-            margin: 20px 0;
-            font-family: 'Courier New', monospace;
-        }
-        
-        .timer-display.solving {
-            color: #28a745;
-        }
-        
-        .tps-display {
-            text-align: center;
-            font-size: 1.5em;
-            color: #666;
-            margin-top: 10px;
-        }
-        
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .stat-box {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-        }
-        
-        .stat-label {
-            font-size: 0.9em;
-            color: #666;
-            margin-bottom: 5px;
-        }
-        
-        .stat-value {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #667eea;
-        }
-        
-        .method-selector {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        
-        .method-btn {
-            padding: 12px;
-            border: 2px solid #667eea;
-            background: white;
-            color: #667eea;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .method-btn:hover {
-            background: #667eea;
-            color: white;
-        }
-        
-        .method-btn.active {
-            background: #667eea;
-            color: white;
-            font-weight: bold;
-        }
-        
-        .cube-display {
-            width: 300px;
-            height: 300px;
-            margin: 20px auto;
-            background: #f0f0f0;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9em;
-            color: #999;
-        }
-        
-        .algorithm-list {
-            max-height: 400px;
-            overflow-y: auto;
-        }
-        
-        .alg-item {
-            background: #f8f9fa;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-        
-        .alg-name {
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 5px;
-        }
-        
-        .alg-notation {
-            font-family: 'Courier New', monospace;
-            background: white;
-            padding: 10px;
             border-radius: 5px;
-            margin-top: 8px;
-        }
-        
-        .tips-section {
-            background: #fff3cd;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #ffc107;
-            margin-top: 15px;
-        }
-        
-        .tips-section h3 {
-            color: #856404;
-            margin-bottom: 10px;
-        }
-        
-        .tips-section ul {
-            margin-left: 20px;
-        }
-        
-        .tips-section li {
-            margin-bottom: 8px;
-            color: #856404;
-        }
-        
-        .solve-history {
-            max-height: 300px;
-            overflow-y: auto;
-        }
-        
-        .solve-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px;
-            background: #f8f9fa;
-            margin-bottom: 8px;
-            border-radius: 5px;
-        }
-        
-        .solve-time {
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
             font-weight: bold;
-            color: #667eea;
         }
         
-        .solve-tps {
-            color: #666;
+        button:hover {
+            background: #0ff;
+        }
+        
+        #output {
+            margin-top: 30px;
+            padding: 20px;
+            background: #111;
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            min-height: 200px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .info {
+            color: #0ff;
+        }
+        
+        .success {
+            color: #0f0;
+        }
+        
+        .error {
+            color: #f00;
+        }
+        
+        .warning {
+            color: #ff0;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>🎲 GAN i3 Cube Trainer</h1>
-            <div class="status" id="status">Not Connected</div>
-        </header>
+        <h1>🔍 GAN CUBE BLUETOOTH DEBUGGER</h1>
+        <p style="text-align: center; margin-bottom: 20px;">This tool will scan your cube and show ALL its Bluetooth details</p>
         
-        <div class="grid">
-            <div class="card">
-                <h2>Connection</h2>
-                <button class="connect-btn" id="connectBtn" onclick="connectCube()">
-                    Connect GAN i3 Cube
-                </button>
-                <p style="margin-top: 15px; color: #666; text-align: center;">
-                    ⚠️ Use Chrome or Edge browser for Bluetooth support
-                </p>
-            </div>
-            
-            <div class="card">
-                <h2>Timer</h2>
-                <div class="timer-display" id="timer">0.00</div>
-                <div class="tps-display" id="tps">TPS: 0.0</div>
-            </div>
-        </div>
+        <button onclick="scanCube()">SCAN MY GAN CUBE</button>
         
-        <div class="grid">
-            <div class="card">
-                <h2>3D Cube View</h2>
-                <div class="cube-display" id="cubeDisplay">
-                    Cube visualization will appear here when connected
-                </div>
-            </div>
-            
-            <div class="card">
-                <h2>Statistics</h2>
-                <div class="stats-grid">
-                    <div class="stat-box">
-                        <div class="stat-label">Current</div>
-                        <div class="stat-value" id="statCurrent">-</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Best</div>
-                        <div class="stat-value" id="statBest">-</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Ao5</div>
-                        <div class="stat-value" id="statAo5">-</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Ao12</div>
-                        <div class="stat-value" id="statAo12">-</div>
-                    </div>
-                </div>
-                
-                <h3 style="margin-top: 20px; margin-bottom: 10px;">Recent Solves</h3>
-                <div class="solve-history" id="solveHistory">
-                    <p style="color: #999; text-align: center;">No solves yet</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="card">
-            <h2>Method Selection</h2>
-            <div class="method-selector">
-                <button class="method-btn active" onclick="selectMethod('cfop-beginner')">CFOP Beginner</button>
-                <button class="method-btn" onclick="selectMethod('cfop-advanced')">CFOP Advanced</button>
-                <button class="method-btn" onclick="selectMethod('lbl')">Layer by Layer</button>
-                <button class="method-btn" onclick="selectMethod('roux')">Roux</button>
-                <button class="method-btn" onclick="selectMethod('zz')">ZZ Method</button>
-                <button class="method-btn" onclick="selectMethod('petrus')">Petrus</button>
-            </div>
-            
-            <div id="methodContent"></div>
-        </div>
-        
-        <div class="card">
-            <h2>Algorithm Library</h2>
-            <div class="algorithm-list" id="algorithmList"></div>
-        </div>
+        <div id="output">Waiting for scan...</div>
     </div>
     
     <script>
-        let cubeConnected = false;
-        let solving = false;
-        let solveStartTime = 0;
-        let moveCount = 0;
-        let solves = [];
-        let currentMethod = 'cfop-beginner';
-        let timerInterval = null;
-        
-        const algorithms = {
-            'cfop-beginner': [
-                {name: 'White Cross', alg: 'F R U R\' U\' F\'', desc: 'Basic cross formation'},
-                {name: 'F2L Corner-Edge Pair', alg: 'U R U\' R\'', desc: 'Insert first pair'},
-                {name: 'OLL - Cross', alg: 'F R U R\' U\' F\'', desc: 'Top cross orientation'},
-                {name: 'PLL - Adjacent Swap', alg: 'R U R\' U\' R\' F R2 U\' R\' U\' R U R\' F\'', desc: 'T-perm'}
-            ],
-            'cfop-advanced': [
-                {name: 'F2L #1', alg: 'U\' R U R\' U2 R U\' R\'', desc: 'Advanced F2L case 1'},
-                {name: 'OLL #21', alg: 'R U2 R\' U\' R U R\' U\' R U\' R\'', desc: 'OLL case 21'},
-                {name: 'PLL - J-perm', alg: 'R U R\' F\' R U R\' U\' R\' F R2 U\' R\' U\'', desc: 'Ja perm'},
-                {name: 'PLL - Y-perm', alg: 'F R U\' R\' U\' R U R\' F\' R U R\' U\' R\' F R F\'', desc: 'Y perm'}
-            ],
-            'lbl': [
-                {name: 'First Layer Corners', alg: 'R\' D\' R D', desc: 'Position corner correctly'},
-                {name: 'Middle Layer', alg: 'U R U\' R\' U\' F\' U F', desc: 'Insert middle edge'},
-                {name: 'Top Cross', alg: 'F R U R\' U\' F\'', desc: 'Form yellow cross'},
-                {name: 'Final Layer', alg: 'R U R\' U R U2 R\'', desc: 'Sune algorithm'}
-            ],
-            'roux': [
-                {name: 'First Block', alg: 'Build 1x2x3 block intuitively', desc: 'Left block formation'},
-                {name: 'Second Block', alg: 'Build opposite 1x2x3 block', desc: 'Right block formation'},
-                {name: 'CMLL', alg: 'R U R\' U\' R\' F R F\'', desc: 'Corner orientation'},
-                {name: 'LSE', alg: 'M2 U M U2 M\' U M2', desc: 'Last six edges'}
-            ],
-            'zz': [
-                {name: 'EOLine', alg: 'Orient edges and place DF/DB', desc: 'Edge orientation'},
-                {name: 'F2L', alg: 'Build pairs with <R, U, L, D>', desc: 'First two layers'},
-                {name: 'ZBLL', alg: 'R U2 R\' U\' R U\' R\'', desc: 'Last layer in one look'}
-            ],
-            'petrus': [
-                {name: '2x2x2 Block', alg: 'Build intuitively', desc: 'First block'},
-                {name: 'Expand to 2x2x3', alg: 'Add one layer', desc: 'Expand block'},
-                {name: 'Edge Orientation', alg: 'Orient remaining edges', desc: 'EO step'},
-                {name: 'Complete F2L', alg: 'F R U R\' U\' F\'', desc: 'Finish pairs'}
-            ]
-        };
-        
-        const methodTips = {
-            'cfop-beginner': {
-                tips: [
-                    'Focus on solving the white cross efficiently (under 8 moves)',
-                    'Learn basic F2L intuition before memorizing algs',
-                    'Practice 2-look OLL and PLL before learning full sets',
-                    'Work on look-ahead during F2L to reduce pauses'
-                ],
-                targetTPS: 3.5
-            },
-            'cfop-advanced': {
-                tips: [
-                    'Master X-cross (extended cross) for faster starts',
-                    'Learn full OLL (57 cases) and PLL (21 cases)',
-                    'Improve look-ahead and finger tricks',
-                    'Practice advanced F2L cases and multi-slotting'
-                ],
-                targetTPS: 6.0
-            },
-            'lbl': {
-                tips: [
-                    'This is the beginner method - great for learning!',
-                    'Focus on understanding rather than speed',
-                    'Once comfortable, consider learning CFOP',
-                    'Practice the daisy pattern for white cross'
-                ],
-                targetTPS: 2.5
-            },
-            'roux': {
-                tips: [
-                    'Master M-slice moves for efficient solving',
-                    'Focus on block building efficiency',
-                    'Learn CMLL algorithms (42 cases)',
-                    'Practice LSE finger tricks and EO recognition'
-                ],
-                targetTPS: 5.5
-            },
-            'zz': {
-                tips: [
-                    'Perfect EOLine is crucial - aim for under 8 moves',
-                    'Use only <R, U, L, D> moves after EOLine',
-                    'Learn ZBLL for one-look last layer',
-                    'Focus on rotationless solving'
-                ],
-                targetTPS: 5.0
-            },
-            'petrus': {
-                tips: [
-                    'Build the 2x2x2 block efficiently (under 8 moves)',
-                    'Master edge orientation recognition',
-                    'Minimize cube rotations',
-                    'Learn good block building intuition'
-                ],
-                targetTPS: 4.5
-            }
-        };
-        
-        function formatTime(ms) {
-            const seconds = (ms / 1000).toFixed(2);
-            return seconds;
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.className = type;
+            line.textContent = message;
+            output.appendChild(line);
         }
         
-        function calculateAverage(times, n) {
-            if (times.length < n) return '-';
-            const recent = times.slice(-n);
-            const sorted = [...recent].sort((a, b) => a - b);
-            const trimmed = sorted.slice(1, -1);
-            const avg = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
-            return formatTime(avg);
+        function clearLog() {
+            document.getElementById('output').innerHTML = '';
         }
         
-        function updateStats() {
-            const times = solves.map(s => s.time);
-            if (times.length > 0) {
-                document.getElementById('statCurrent').textContent = formatTime(times[times.length - 1]);
-                document.getElementById('statBest').textContent = formatTime(Math.min(...times));
-                document.getElementById('statAo5').textContent = calculateAverage(times, 5);
-                document.getElementById('statAo12').textContent = calculateAverage(times, 12);
-            }
-        }
-        
-        function updateSolveHistory() {
-            const historyDiv = document.getElementById('solveHistory');
-            if (solves.length === 0) {
-                historyDiv.innerHTML = '<p style="color: #999; text-align: center;">No solves yet</p>';
-                return;
-            }
-            
-            historyDiv.innerHTML = solves.slice(-10).reverse().map((solve, i) => `
-                <div class="solve-item">
-                    <span class="solve-time">${formatTime(solve.time)}s</span>
-                    <span class="solve-tps">TPS: ${solve.tps.toFixed(2)} | ${solve.moves} moves</span>
-                </div>
-            `).join('');
-        }
-        
-        function selectMethod(method) {
-            currentMethod = method;
-            document.querySelectorAll('.method-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            const tips = methodTips[method];
-            const content = document.getElementById('methodContent');
-            content.innerHTML = `
-                <div class="tips-section">
-                    <h3>💡 Tips for ${method.toUpperCase().replace('-', ' ')}</h3>
-                    <ul>
-                        ${tips.tips.map(tip => `<li>${tip}</li>`).join('')}
-                    </ul>
-                    <p style="margin-top: 10px;"><strong>Target TPS:</strong> ${tips.targetTPS}</p>
-                </div>
-            `;
-            
-            displayAlgorithms(method);
-        }
-        
-        function displayAlgorithms(method) {
-            const algList = document.getElementById('algorithmList');
-            const algs = algorithms[method];
-            
-            algList.innerHTML = algs.map(alg => `
-                <div class="alg-item">
-                    <div class="alg-name">${alg.name}</div>
-                    <div>${alg.desc}</div>
-                    <div class="alg-notation">${alg.alg}</div>
-                </div>
-            `).join('');
-        }
-        
-        function startTimer() {
-            solving = true;
-            solveStartTime = Date.now();
-            moveCount = 0;
-            document.getElementById('timer').classList.add('solving');
-            
-            timerInterval = setInterval(() => {
-                const elapsed = Date.now() - solveStartTime;
-                document.getElementById('timer').textContent = formatTime(elapsed);
-                
-                if (moveCount > 0) {
-                    const tps = moveCount / (elapsed / 1000);
-                    document.getElementById('tps').textContent = `TPS: ${tps.toFixed(2)}`;
-                }
-            }, 10);
-        }
-        
-        function stopTimer() {
-            solving = false;
-            clearInterval(timerInterval);
-            const solveTime = Date.now() - solveStartTime;
-            const tps = moveCount / (solveTime / 1000);
-            
-            document.getElementById('timer').classList.remove('solving');
-            
-            solves.push({
-                time: solveTime,
-                moves: moveCount,
-                tps: tps,
-                method: currentMethod
-            });
-            
-            updateStats();
-            updateSolveHistory();
-            
-            // Show improvement suggestion
-            const tips = methodTips[currentMethod];
-            if (tps < tips.targetTPS) {
-                setTimeout(() => {
-                    alert(`Good solve! To improve:\n\n• Current TPS: ${tps.toFixed(2)}\n• Target TPS: ${tips.targetTPS}\n\n${tips.tips[0]}`);
-                }, 500);
-            }
-        }
-        
-        async function connectCube() {
-            const btn = document.getElementById('connectBtn');
-            btn.disabled = true;
-            btn.textContent = 'Connecting...';
+        async function scanCube() {
+            clearLog();
+            log('='.repeat(60), 'info');
+            log('STARTING CUBE SCAN...', 'success');
+            log('='.repeat(60), 'info');
+            log('');
             
             try {
                 if (!navigator.bluetooth) {
-                    throw new Error('Web Bluetooth not supported. Please use Chrome or Edge.');
+                    throw new Error('Web Bluetooth not supported. Use Chrome or Edge!');
                 }
                 
-                // Request GAN i3 device
+                log('[1] Requesting Bluetooth device...', 'info');
+                log('    → Make sure your cube is awake (turn it once)', 'warning');
+                log('');
+                
+                // Request device with very broad filters
                 const device = await navigator.bluetooth.requestDevice({
-                    filters: [
-                        { namePrefix: 'GAN' },
-                        { services: ['0000fff0-0000-1000-8000-00805f9b34fb'] }
-                    ],
-                    optionalServices: ['0000fff0-0000-1000-8000-00805f9b34fb']
+                    acceptAllDevices: true,
+                    optionalServices: [
+                        '0000fff0-0000-1000-8000-00805f9b34fb',
+                        '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+                        '00001530-1212-efde-1523-785feabcd123',
+                        'battery_service',
+                        'device_information'
+                    ]
                 });
                 
+                log('[✓] Device found!', 'success');
+                log('    Name: ' + device.name, 'success');
+                log('    ID: ' + device.id, 'info');
+                log('');
+                
+                log('[2] Connecting to GATT server...', 'info');
                 const server = await device.gatt.connect();
-                const service = await server.getPrimaryService('0000fff0-0000-1000-8000-00805f9b34fb');
-                const characteristic = await service.getCharacteristic('0000fff2-0000-1000-8000-00805f9b34fb');
+                log('[✓] Connected!', 'success');
+                log('');
                 
-                // Listen for cube moves
-                await characteristic.startNotifications();
-                characteristic.addEventListener('characteristicvaluechanged', handleCubeEvent);
+                log('[3] Discovering services...', 'info');
+                const services = await server.getPrimaryServices();
+                log(`[✓] Found ${services.length} service(s)`, 'success');
+                log('');
                 
-                cubeConnected = true;
-                document.getElementById('status').textContent = 'Connected to ' + device.name;
-                document.getElementById('status').style.background = 'rgba(40, 167, 69, 0.3)';
-                btn.textContent = 'Connected!';
-                document.getElementById('cubeDisplay').textContent = '✅ Cube connected! Start solving...';
+                for (let i = 0; i < services.length; i++) {
+                    const service = services[i];
+                    log('─'.repeat(60), 'info');
+                    log(`SERVICE #${i + 1}`, 'info');
+                    log(`UUID: ${service.uuid}`, 'success');
+                    
+                    try {
+                        const characteristics = await service.getCharacteristics();
+                        log(`  → ${characteristics.length} characteristic(s) found:`, 'info');
+                        
+                        for (let j = 0; j < characteristics.length; j++) {
+                            const char = characteristics[j];
+                            log(`    [${j + 1}] UUID: ${char.uuid}`, 'info');
+                            log(`        Properties: `, 'info');
+                            if (char.properties.read) log('          • READ', 'success');
+                            if (char.properties.write) log('          • WRITE', 'success');
+                            if (char.properties.writeWithoutResponse) log('          • WRITE_WITHOUT_RESPONSE', 'success');
+                            if (char.properties.notify) log('          • NOTIFY', 'success');
+                            if (char.properties.indicate) log('          • INDICATE', 'success');
+                        }
+                    } catch (e) {
+                        log(`  → Error reading characteristics: ${e.message}`, 'error');
+                    }
+                    log('');
+                }
+                
+                log('='.repeat(60), 'info');
+                log('SCAN COMPLETE!', 'success');
+                log('='.repeat(60), 'info');
+                log('');
+                log('📋 COPY THIS OUTPUT AND SEND IT TO ME!', 'warning');
                 
             } catch (error) {
-                btn.disabled = false;
-                btn.textContent = 'Connect GAN i3 Cube';
-                alert('Connection failed: ' + error.message);
-            }
-        }
-        
-        function handleCubeEvent(event) {
-            const value = event.target.value;
-            const data = new Uint8Array(value.buffer);
-            
-            // Parse GAN i3 protocol (simplified)
-            // Real implementation would decode actual move data
-            
-            if (data[0] === 0x02) { // Move detected
-                moveCount++;
-                
-                if (!solving && moveCount === 1) {
-                    startTimer();
-                }
-            } else if (data[0] === 0x03) { // Cube solved
-                if (solving) {
-                    stopTimer();
+                log('', 'error');
+                log('❌ ERROR: ' + error.message, 'error');
+                log('', 'error');
+                if (error.message.includes('User cancelled')) {
+                    log('You cancelled the pairing. Try again!', 'warning');
                 }
             }
         }
-        
-        // Initialize
-        selectMethod('cfop-beginner');
     </script>
 </body>
 </html>
